@@ -1,4 +1,4 @@
 plugins { id 'com.android.application' }
 android { namespace 'kr.jarvis.mobile'; compileSdk 35
- defaultConfig { applicationId 'kr.jarvis.mobile'; minSdk 26; targetSdk 35; versionCode 1; versionName '0.1' }
+ defaultConfig { applicationId 'kr.jarvis.mobile'; minSdk 26; targetSdk 35; versionCode 3; versionName '0.3' }
 }
