@@ -20,13 +20,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+          cache-read-only: false
       - name: Install Android SDK
         run: |
           SDKMANAGER="$(command -v sdkmanager || find "${ANDROID_HOME:?}" -name sdkmanager -type f -print -quit)"
           test -n "$SDKMANAGER"
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
       - name: Build and check
-        run: gradle --no-daemon assembleDebug testDebugUnitTest lintDebug
+        run: |
+          for attempt in 1 2 3; do
+            if gradle --no-daemon assembleDebug testDebugUnitTest lintDebug > build-attempt.log 2>&1; then
+              cat build-attempt.log
+              exit 0
+            fi
+            cat build-attempt.log
+            if ! grep -Eq '429|Too Many Requests' build-attempt.log || [ "$attempt" = 3 ]; then
+              exit 1
+            fi
+            sleep "$((attempt * 90))"
+          done
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
